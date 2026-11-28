@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>NovaChat</title>
+<style>
+:root{--bg:#111217;--panel:#191a22;--panel2:#20212b;--line:#2c2d39;--text:#e8e8f0;--muted:#9294a8;--purple:#7854f7;--purple2:#5538c9;--cyan:#45c8ee;--green:#3ccf8e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;height:100vh;overflow:hidden}
+.app{height:100vh;display:grid;grid-template-columns:76px 245px minmax(0,1fr) 225px;background:var(--bg)}
+.servers{background:#101116;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:13px 0;gap:12px}.server{width:48px;height:48px;border-radius:17px;background:#242430;color:#bbb;display:grid;place-items:center;font-size:20px;font-weight:800;cursor:pointer;transition:.16s;position:relative}.server:hover,.server.active{border-radius:14px;background:linear-gradient(135deg,#8a63ff,#5036d8);color:#fff}.server.active:before{content:"";position:absolute;left:-14px;width:4px;height:26px;background:#9c7cff;border-radius:4px}.server.logo{background:linear-gradient(135deg,#855dff,#3924b2);color:#fff;box-shadow:0 5px 18px #5e45e544}.sep{width:32px;border-top:1px solid #333}
+.sidebar{background:#191a22;border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}.server-head{height:58px;border-bottom:1px solid var(--line);padding:0 17px;display:flex;align-items:center;justify-content:space-between;font-weight:750;letter-spacing:.2px}.server-head .drop{color:var(--muted)}.side-scroll{overflow:auto;padding:15px 10px;flex:1}.category{display:flex;align-items:center;justify-content:space-between;color:#85879b;font-size:11px;font-weight:800;letter-spacing:1px;margin:10px 8px 8px}.channel,.voice{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:#a8a9bb;cursor:pointer;margin:2px 0;font-size:14px}.channel:hover,.voice:hover{background:#242530;color:#eee}.channel.active{background:#34275f;color:#f1ecff}.hash{font-size:20px;color:#82859a;width:17px}.voice .hash{font-size:15px}.voice{width:100%;border:0;background:transparent;text-align:left;font:inherit}.voice.active{background:#34275f;color:#f1ecff}.voice .voice-live{margin-left:auto;font-size:10px;color:var(--green);display:none}.voice.active .voice-live{display:inline}.channel .small-action{margin-left:auto;color:#999;opacity:0}.profile{border-top:1px solid var(--line);padding:11px;display:flex;align-items:center;gap:10px;background:#15161e}.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(145deg,#4a3c89,#242c52);display:grid;place-items:center;color:#f4f0ff;font-weight:800;flex:none;position:relative;overflow:hidden}.avatar.pink{background:linear-gradient(145deg,#bd47d2,#48336c)}.avatar.blue{background:linear-gradient(145deg,#268cbf,#27476e)}.avatar.orange{background:linear-gradient(145deg,#ffb36a,#c34c67)}.avatar.green{background:linear-gradient(145deg,#2caa85,#25506b)}.avatar.online:after{content:"";position:absolute;bottom:0;right:0;width:10px;height:10px;border-radius:50%;background:var(--green);border:2px solid #191a22}.user-name{font-size:13px;font-weight:700}.user-status{font-size:11px;color:var(--muted);margin-top:2px}.gear{margin-left:auto;color:#9a9bad;cursor:pointer}
+.main{display:flex;flex-direction:column;min-width:0;background:#13141b}.topbar{height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:12px;flex:none}.channel-title{font-weight:800;font-size:16px;display:flex;align-items:center;gap:9px}.channel-title .hash{font-size:23px}.topic{color:#74778b;font-size:12px;border-left:1px solid var(--line);padding-left:12px;margin-left:4px}.top-actions{margin-left:auto;display:flex;gap:7px}.icon-btn{width:35px;height:35px;border-radius:10px;background:#22232d;border:1px solid #2b2c38;color:#b5b6c8;display:grid;place-items:center;cursor:pointer;font-size:16px}.icon-btn:hover{background:#333044;color:white}.icon-btn.sharing{color:#c5b4ff;background:#392b6d}.search{width:155px;background:#20212a;border:1px solid #2b2c38;border-radius:9px;padding:8px 10px;color:#eee;outline:none;font-size:12px}.chat{flex:1;overflow:auto;padding:20px 24px 16px;display:flex;flex-direction:column;gap:20px}.msg{display:flex;gap:12px;align-items:flex-start}.msg .avatar{width:40px;height:40px}.msg-content{min-width:0}.msg-head{display:flex;gap:9px;align-items:baseline;margin-bottom:5px}.name{font-size:13px;font-weight:750}.name.purple{color:#b18bff}.name.cyan{color:#4dc5ef}.name.pink{color:#e88bff}.name.green{color:#47d5a4}.time{font-size:11px;color:#76798c}.text{font-size:14px;line-height:1.5;color:#d6d7e0;white-space:pre-wrap;word-break:break-word}.attachment{margin-top:9px;width:min(360px,100%);border-radius:11px;overflow:hidden;border:1px solid #34313e;display:block}.attachment img{width:100%;display:block;max-height:245px;object-fit:cover}.reaction{display:inline-flex;gap:6px;align-items:center;background:#242531;border:1px solid #343543;color:#c5c6d5;border-radius:20px;padding:4px 9px;font-size:12px;margin-top:7px;cursor:pointer}.reaction:hover{border-color:#8464ed}.empty-state{margin:auto;text-align:center;max-width:360px;padding:28px;color:#85879b}.empty-state .empty-icon{width:62px;height:62px;margin:0 auto 16px;border-radius:20px;background:#29243e;color:#bba5ff;display:grid;place-items:center;font-size:30px}.empty-state h2{color:#e8e8f0;font-size:20px;margin:0 0 8px}.empty-state p{font-size:13px;line-height:1.6;margin:0}.divider-date{text-align:center;color:#707285;font-size:10px;display:flex;align-items:center;gap:12px}.divider-date:before,.divider-date:after{content:"";height:1px;background:#292a35;flex:1}.composer-wrap{padding:0 20px 17px;flex:none}.composer{display:flex;align-items:center;gap:10px;background:#20212a;border:1px solid #2c2d39;border-radius:13px;padding:8px 11px}.attach{background:transparent;border:0;color:#a4a5ba;font-size:20px;cursor:pointer;padding:2px}.attach:hover{color:#c6b5ff}.composer input{flex:1;min-width:0;background:transparent;border:0;outline:none;color:#f0f0f6;font-size:14px}.composer input::placeholder{color:#77798d}.send{width:34px;height:34px;border:0;border-radius:10px;background:linear-gradient(135deg,#825dff,#5634d8);color:white;font-size:17px;cursor:pointer}.send:hover{filter:brightness(1.13)}
+.voice-panel{display:none;margin:10px 4px 4px;padding:11px;background:#171923;border:1px solid #353346;border-radius:10px}.voice-panel.visible{display:block}.voice-panel-head{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:750}.voice-panel-sub{font-size:10px;color:#999bb0;margin:5px 0 9px}.voice-meter{height:5px;background:#30313d;border-radius:8px;overflow:hidden;margin:7px 0 9px}.voice-meter-fill{height:100%;width:0;background:linear-gradient(90deg,#42c88b,#8b65ff);transition:width .08s}.voice-controls{display:flex;gap:6px}.voice-controls button{flex:1;border:1px solid #393747;border-radius:7px;background:#292936;color:#e7e5f0;padding:7px 5px;font-size:11px;cursor:pointer}.voice-controls button:hover{border-color:#8b68ff}.voice-controls .danger{color:#ff9ba5}.voice-help{font-size:10px;color:#828499;line-height:1.4;margin-top:8px}.voice-controls .share-control{background:linear-gradient(135deg,#7652e8,#5538c9);border-color:#7652e8;color:#fff}.voice-controls .share-control:hover{filter:brightness(1.12)}.voice-controls button:disabled{opacity:.45;cursor:not-allowed}.screen-share-stage{display:none;flex:none;margin:12px 18px 0;padding:12px;background:#191a24;border:1px solid #40366a;border-radius:13px;gap:9px}.screen-share-stage.visible{display:flex;flex-direction:column}.screen-share-head{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:750}.screen-share-head .live-dot{width:8px;height:8px;border-radius:50%;background:#ef6475;box-shadow:0 0 0 4px #ef647522}.screen-share-note{margin-left:auto;color:#999bb0;font-size:10px;font-weight:500}.screen-share-video{width:100%;max-height:270px;min-height:100px;background:#08090d;border:1px solid #333442;border-radius:9px;object-fit:contain}.screen-share-foot{font-size:10px;line-height:1.4;color:#999bb0}.members{border-left:1px solid var(--line);background:#191a22;padding:18px 13px;overflow:auto}.members-title{font-size:11px;font-weight:800;letter-spacing:.8px;color:#85879b;margin:6px 5px 12px}.member{display:flex;align-items:center;gap:9px;margin:11px 3px}.member .avatar{width:34px;height:34px;font-size:12px}.member-name{font-size:12px;font-weight:650}.member-state{font-size:10px;color:#8d90a3;margin-top:2px}.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);margin-left:auto}.status-dot.off{background:#77798a}.member-sep{border-top:1px solid var(--line);margin:17px 4px}.toast{position:fixed;bottom:24px;left:95px;background:#272632;border:1px solid #3b3c4a;border-radius:12px;padding:11px 15px;color:#ddd;font-size:13px;box-shadow:0 12px 32px #0005;display:none;z-index:5}
+@media(max-width:1100px){.app{grid-template-columns:65px 220px minmax(0,1fr)}.members{display:none}}
+@media(max-width:720px){.app{grid-template-columns:56px minmax(0,1fr)}.sidebar{display:none}.topbar{padding:0 10px}.topic,.search{display:none}.chat{padding:14px}.composer-wrap{padding:0 10px 10px}.top-actions{gap:4px}.icon-btn{width:31px;height:31px}}
+
+.auth-overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 20% 10%,#362365 0%,#14131d 45%,#0c0d12 100%);padding:20px}
+.auth-card{width:min(430px,100%);border:1px solid #353248;background:rgba(23,23,34,.96);box-shadow:0 25px 90px #0009;border-radius:22px;padding:30px}
+.auth-logo{width:54px;height:54px;border-radius:17px;background:linear-gradient(135deg,#8b5cff,#4432d4);display:grid;place-items:center;font-size:26px;font-weight:900;margin:0 auto 16px;box-shadow:0 8px 28px #704eff55}
+.auth-card h1{text-align:center;margin:0;font-size:25px}.auth-sub{text-align:center;color:#9a9bad;margin:8px 0 24px;font-size:13px}
+.auth-tabs{display:flex;background:#11121a;border-radius:12px;padding:4px;margin-bottom:20px}.auth-tabs button{flex:1;border:0;background:transparent;color:#9c9db0;padding:10px;border-radius:9px;cursor:pointer;font-weight:700}.auth-tabs button.active{background:#33275d;color:#fff}
+.auth-card label{display:block;color:#b9bac9;font-size:12px;margin:13px 0 7px}.auth-card input{width:100%;padding:12px 13px;border-radius:11px;background:#20212b;border:1px solid #373849;color:#f3f3f8;outline:none}.auth-card input:focus{border-color:#8b68ff;box-shadow:0 0 0 3px #8b68ff22}
+.auth-submit{width:100%;border:0;border-radius:11px;padding:13px;margin-top:19px;background:linear-gradient(135deg,#865cff,#4c39df);color:#fff;font-weight:800;cursor:pointer}.auth-error{color:#ff8b9a;min-height:18px;margin-top:10px;font-size:12px}.auth-note{text-align:center;color:#85879b;font-size:11px;margin-top:14px;line-height:1.5}
+body.auth-locked .app,body.lobby-locked .app{filter:blur(8px);pointer-events:none;user-select:none}
+.lobby-overlay{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 20% 10%,#302158 0%,#15151e 48%,#0c0d12 100%)}
+.lobby-card{width:min(760px,100%);border:1px solid #353248;background:rgba(23,23,34,.97);box-shadow:0 25px 90px #0009;border-radius:24px;padding:34px}
+.lobby-brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}.lobby-brand-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#8b5cff,#4432d4);display:grid;place-items:center;font-weight:900;font-size:22px}.lobby-brand h2{margin:0;font-size:20px}.lobby-brand small{color:#999bb0}.lobby-card h1{font-size:30px;margin:0 0 8px}.lobby-card p{color:#a2a3b7;margin:0 0 24px;line-height:1.5}.lobby-options{display:grid;grid-template-columns:1fr 1fr;gap:16px}.lobby-option{background:#20212a;border:1px solid #343542;border-radius:18px;padding:22px;min-height:190px;display:flex;flex-direction:column;align-items:flex-start;transition:.18s}.lobby-option:hover{border-color:#7b5cff;transform:translateY(-2px);background:#252432}.lobby-option .option-icon{width:48px;height:48px;border-radius:14px;background:#392d68;color:#d8ccff;display:grid;place-items:center;font-size:25px;margin-bottom:14px}.lobby-option h3{margin:0 0 8px;font-size:17px}.lobby-option span{color:#a1a2b5;font-size:13px;line-height:1.45}.lobby-option button{margin-top:auto;padding:10px 15px;border:0;border-radius:10px;background:linear-gradient(135deg,#865cff,#4c39df);color:white;font-weight:750;cursor:pointer;margin-top:18px}.lobby-foot{margin-top:22px;text-align:center;color:#808296;font-size:12px}
+@media(max-width:600px){.lobby-card{padding:22px}.lobby-options{grid-template-columns:1fr}.lobby-card h1{font-size:24px}}
+@media(max-width:500px){.auth-card{padding:24px}}
+</style></head><body class="auth-locked">
+<div class="auth-overlay" id="authOverlay"><div class="auth-card"><div class="auth-logo">N</div><h1>Welcome to NovaChat</h1><div class="auth-sub" id="authSubtitle">Create your account to get started</div><div class="auth-tabs"><button class="active" id="signupTab" type="button">Create account</button><button id="loginTab" type="button">Log in</button></div><form id="authForm"><label for="authUsername">Username</label><input id="authUsername" autocomplete="username" minlength="3" maxlength="24" required placeholder="Choose a username"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters"><button class="auth-submit" id="authSubmit" type="submit">Create account</button><div class="auth-error" id="authError"></div></form><div class="auth-note">Demo accounts are saved only in this browser on this device.<br>Passwords are hashed locally and never sent to anyone.</div></div></div>
+<div class="lobby-overlay" id="lobbyOverlay"><div class="lobby-card"><div class="lobby-brand"><div class="lobby-brand-mark">N</div><div><h2>NovaChat</h2><small>Welcome aboard</small></div></div><h1>Where do you want to hang out?</h1><p>Your account is ready. Create your own server or join one with an invite. You aren't in a server yet.</p><div class="lobby-options"><div class="lobby-option"><div class="option-icon">＋</div><h3>Create a server</h3><span>Start a space for your friends with your own channels.</span><button type="button" onclick="createLocalServer()">Create server</button></div><div class="lobby-option"><div class="option-icon">↗</div><h3>Join a server</h3><span>Join a community using an invite link or code.</span><button type="button" onclick="joinServerDemo()">Enter invite</button></div></div><div class="lobby-foot">You can add more servers later from the server bar.</div></div></div>
+<div class="app">
+  <nav class="servers"><div class="server logo active" title="NovaChat">N</div><div class="sep"></div><div class="server" title="Add server" onclick="showServerSetup(localStorage.getItem('novachat_session_name')||'User')">＋</div></nav>
+  <aside class="sidebar"><div class="server-head"><span>NovaChat Community</span><span class="drop">⌄</span></div><div class="side-scroll">
+    <div class="category">TEXT CHANNELS</div><div class="channel active" data-channel="general"><span class="hash">#</span> general</div>
+    <div class="category" style="margin-top:22px">VOICE CHANNELS</div><button class="voice" id="voiceGeneral" type="button" onclick="joinVoiceChannel('General')"><span class="hash">◖</span> General <span class="voice-live">LIVE</span></button><div class="voice-panel" id="voicePanel"><div class="voice-panel-head"><span style="color:var(--green)">●</span><span id="voicePanelTitle">Connected to General</span></div><div class="voice-panel-sub" id="voicePanelStatus">Microphone is active</div><div class="voice-meter"><div class="voice-meter-fill" id="voiceMeterFill"></div></div><div class="voice-controls"><button type="button" id="voiceMuteBtn" onclick="toggleVoiceMic()">Mute mic</button><button type="button" id="voiceShareBtn" class="share-control" onclick="shareScreen()" disabled>Share screen</button><button type="button" class="danger" onclick="leaveVoiceChannel()">Disconnect</button></div><div id="remoteTracks" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div><div class="voice-help">Connected through LiveKit. Screen sharing may not be supported in every mobile browser.</div></div>
+  </div><div class="profile"><div class="avatar pink online">?</div><div><div class="user-name">Not signed in</div><div class="user-status">Offline</div></div><span class="gear" title="User settings">⚙</span></div></aside>
+  <main class="main"><header class="topbar"><div class="channel-title"><span class="hash">#</span><span id="channelLabel">general</span></div><span class="topic">hang out & chat</span><div class="top-actions"><button class="icon-btn" title="Video call" onclick="toast('Video call controls are a demo')">▣</button><button class="icon-btn" id="shareBtn" title="Share screen (join voice first)" aria-label="Share screen" onclick="shareScreen()">▱</button><button class="icon-btn" id="voiceTopBtn" title="Join voice / mute microphone" onclick="toggleVoiceMic()">♩</button><button class="icon-btn" title="Call" onclick="toast('Call controls are a demo')">☎</button></div><input class="search" id="search" placeholder="Search messages…" aria-label="Search messages"><button class="icon-btn" title="Members" onclick="toast('Member list is on the right')">♙</button></header>
+    <section class="screen-share-stage" id="screenShareStage" aria-live="polite"><div class="screen-share-head"><span class="live-dot"></span><span>You are sharing your screen</span><span class="screen-share-note">Local preview</span><button type="button" class="icon-btn" style="width:auto;padding:0 10px" onclick="stopScreenShare()">Stop sharing</button></div><video class="screen-share-video" id="screenSharePreview" autoplay muted playsinline></video><div class="screen-share-foot">Remote participants in your LiveKit voice room can view this shared screen.</div></section>
+    <section class="chat" id="chat"><div class="empty-state" id="emptyChat"><div class="empty-icon">#</div><h2>Welcome to #general</h2><p>This channel is brand new. Send the first message when you're ready.</p></div></section>
+    <div class="composer-wrap"><div class="composer"><button class="attach" title="Attach image" onclick="document.getElementById('file').click()">＋</button><input id="message" placeholder="Message #general…" autocomplete="off"><button class="attach" title="Emoji" onclick="addEmoji()">☺</button><button class="send" title="Send message" onclick="sendMessage()">➤</button><input type="file" id="file" accept="image/*" hidden></div></div>
+  </main>
+  <aside class="members"><div class="members-title">MEMBERS</div><div class="empty-state" style="padding:28px 8px;margin:0"><div class="empty-icon" style="width:46px;height:46px;font-size:22px">♙</div><h2 style="font-size:14px">No other members</h2><p>People will appear here when they join your server.</p></div></aside>
+</div><div class="toast" id="toast"></div>
+<script>
+function toast(s){const t=document.getElementById('toast');t.textContent=s;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',3200)}
+
+// LiveKit online voice connection (development token server only).
+let voiceStream=null,screenStream=null,voiceAudioContext=null,voiceAnalyser=null,voiceMeterFrame=null,voiceJoined=false,voiceMuted=false;
+let livekitRoom=null,livekitLocalScreenTrack=null;
+const LIVEKIT_SDK_URL='https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.esm.mjs';
+async function getLiveKitSDK(){ return await import(LIVEKIT_SDK_URL); }
+function getTokenServerId(){const saved=localStorage.getItem('novachat_livekit_token_server_id')||'novachat-16c0fw';const id=prompt('LiveKit Development Token Server ID (you can edit it):',saved);if(!id||!id.trim())return null;const clean=id.trim();localStorage.setItem('novachat_livekit_token_server_id',clean);return clean;}
+function attachRemoteTrack(track,publication,participant){const dock=document.getElementById('remoteTracks');if(!dock)return;const el=track.attach();el.autoplay=true;el.playsInline=true;el.style.maxWidth='100%';el.style.borderRadius='9px';el.style.background='#090a0e';el.dataset.participant=participant.identity;dock.appendChild(el);}
+async function joinVoiceChannel(channelName){
+  if(voiceJoined){toast('You are already connected to a voice channel.');return;}
+  const tokenServerId=getTokenServerId();if(!tokenServerId)return;
+  const joinButton=document.getElementById('voiceGeneral');joinButton.disabled=true;joinButton.style.opacity='.65';
+  let connectionStage='Loading LiveKit SDK';
+  try{
+    const {Room,RoomEvent,Track,TokenSource}=await getLiveKitSDK();
+    connectionStage='Fetching room access';
+    const tokenSource=TokenSource.developmentTokenServer(tokenServerId);
+    const details=await tokenSource.fetch({roomName:'novachat-general',participantName:currentUsername()});
+    connectionStage='Connecting to voice room';
+    livekitRoom=new Room({adaptiveStream:true,dynacast:true});
+    livekitRoom.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>attachRemoteTrack(track,publication,participant));
+    livekitRoom.on(RoomEvent.TrackUnsubscribed,(track)=>{track.detach().forEach(el=>el.remove());});
+    livekitRoom.on(RoomEvent.ParticipantDisconnected,(participant)=>{document.querySelectorAll(`[data-participant="${participant.identity}"]`).forEach(el=>el.remove());});
+    livekitRoom.on(RoomEvent.Disconnected,()=>{if(voiceJoined)leaveVoiceChannel();});
+    await livekitRoom.connect(details.serverUrl,details.participantToken);
+    voiceJoined=true;voiceMuted=true;
+    connectionStage='Requesting microphone permission';
+    let micReady=false;
+    try{
+      await livekitRoom.localParticipant.setMicrophoneEnabled(true,{echoCancellation:true,noiseSuppression:true,autoGainControl:true});
+      voiceMuted=false;micReady=true;
+    }catch(micErr){
+      voiceMuted=true;
+      console.warn('Voice room connected, microphone permission unavailable:',micErr);
+    }
+    joinButton.classList.add('active');joinButton.querySelector('.voice-live').textContent='LIVE';
+    document.getElementById('voicePanel').classList.add('visible');
+    document.getElementById('voicePanelTitle').textContent='Connected to '+channelName;
+    document.getElementById('voicePanelStatus').textContent=micReady?'Microphone is active · Online':'Connected · Microphone permission needed';
+    document.getElementById('voiceMuteBtn').textContent=micReady?'Mute mic':'Enable mic';
+    document.getElementById('voiceShareBtn').disabled=false;
+    document.getElementById('voiceShareBtn').textContent='Share screen';
+    document.getElementById('voiceTopBtn').classList.add('sharing');
+    document.querySelector('.profile .user-status').textContent='In voice · '+channelName;
+    toast(micReady?'Connected to LiveKit voice!':'Connected to voice room, but microphone permission was denied. Allow mic access in browser settings.');
+  }catch(err){
+    voiceJoined=false;
+    if(livekitRoom){try{await livekitRoom.disconnect();}catch(e){}livekitRoom=null;}
+    toast('LiveKit failed during '+connectionStage+': '+(err&&err.message?err.message:'unknown error'));
+  }finally{joinButton.disabled=false;joinButton.style.opacity='';}
+}
+async function toggleVoiceMic(){
+  if(!voiceJoined){joinVoiceChannel('General');return;}
+  voiceMuted=!voiceMuted;
+  try{if(livekitRoom)await livekitRoom.localParticipant.setMicrophoneEnabled(!voiceMuted);}catch(e){toast('Could not change microphone state.');}
+  document.getElementById('voiceMuteBtn').textContent=voiceMuted?'Unmute mic':'Mute mic';
+  document.getElementById('voicePanelStatus').textContent=voiceMuted?'Microphone muted':'Microphone is active · Online';
+  document.getElementById('voiceTopBtn').classList.toggle('sharing',!voiceMuted);
+  toast(voiceMuted?'Microphone muted.':'Microphone unmuted.');
+}
+async function leaveVoiceChannel(){
+  if(screenStream)stopScreenShare(false);
+  voiceJoined=false;voiceMuted=false;
+  if(voiceMeterFrame)cancelAnimationFrame(voiceMeterFrame);voiceMeterFrame=null;voiceAnalyser=null;
+  if(voiceStream){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null;}
+  if(voiceAudioContext){try{await voiceAudioContext.close();}catch(e){}voiceAudioContext=null;}
+  if(livekitRoom){try{await livekitRoom.disconnect();}catch(e){}livekitRoom=null;}
+  document.getElementById('remoteTracks').innerHTML='';
+  const panel=document.getElementById('voicePanel');if(panel)panel.classList.remove('visible');
+  const button=document.getElementById('voiceGeneral');if(button)button.classList.remove('active');
+  const top=document.getElementById('voiceTopBtn');if(top)top.classList.remove('sharing');
+  const shareControl=document.getElementById('voiceShareBtn');if(shareControl){shareControl.disabled=true;shareControl.textContent='Share screen';}
+  const shareTop=document.getElementById('shareBtn');if(shareTop)shareTop.classList.remove('sharing');
+  const status=document.querySelector('.profile .user-status');if(status)status.textContent='Online';
+  const meter=document.getElementById('voiceMeterFill');if(meter)meter.style.width='0%';
+  if(panel)toast('Disconnected from voice.');
+}
+window.addEventListener('beforeunload',()=>{if(screenStream)screenStream.getTracks().forEach(track=>track.stop());if(voiceStream)voiceStream.getTracks().forEach(track=>track.stop());});
+function showEmptyChat(channel){const chat=document.getElementById('chat');chat.innerHTML=`<div class="empty-state"><div class="empty-icon">#</div><h2>Welcome to #${channel}</h2><p>This channel is brand new. Send the first message when you're ready.</p></div>`;}
+document.querySelectorAll('.channel').forEach(el=>el.addEventListener('click',()=>{document.querySelectorAll('.channel').forEach(c=>c.classList.remove('active'));el.classList.add('active');const channel=el.dataset.channel;document.getElementById('channelLabel').textContent=channel;document.getElementById('message').placeholder=`Message #${channel}…`;showEmptyChat(channel)}));
+function currentUsername(){return localStorage.getItem('novachat_session_name')||'You'}
+function currentInitial(){return currentUsername().slice(0,1).toUpperCase()}
+function clearEmptyChat(){const empty=document.getElementById('emptyChat');if(empty)empty.remove();const state=document.querySelector('#chat .empty-state');if(state)state.remove()}
+function sendMessage(){const input=document.getElementById('message');const val=input.value.trim();if(!val)return;clearEmptyChat();const now=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});const username=currentUsername();const div=document.createElement('div');div.className='msg';div.innerHTML='<div class="avatar pink online"></div><div class="msg-content"><div class="msg-head"><span class="name purple"></span><span class="time"></span></div><div class="text"></div></div>';div.querySelector('.avatar').textContent=currentInitial();div.querySelector('.name').textContent=username+' (You)';div.querySelector('.time').textContent=now;div.querySelector('.text').textContent=val;document.getElementById('chat').appendChild(div);input.value='';document.getElementById('chat').scrollTop=document.getElementById('chat').scrollHeight}
+document.getElementById('message').addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage()});function addEmoji(){const i=document.getElementById('message');i.value+='🙂';i.focus()}
+document.getElementById('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;clearEmptyChat();const url=URL.createObjectURL(f);const div=document.createElement('div');div.className='msg';div.innerHTML='<div class="avatar pink online"></div><div class="msg-content"><div class="msg-head"><span class="name purple"></span><span class="time"></span></div><div class="text">Image attachment</div><a class="attachment" target="_blank"><img alt="Uploaded image"></a></div>';div.querySelector('.avatar').textContent=currentInitial();div.querySelector('.name').textContent=currentUsername()+' (You)';div.querySelector('.time').textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});div.querySelector('a').href=url;div.querySelector('img').src=url;document.getElementById('chat').appendChild(div);document.getElementById('chat').scrollTop=document.getElementById('chat').scrollHeight;e.target.value=''});
+async function shareScreen(){
+  if(!voiceJoined||!livekitRoom){toast('Join the General voice channel before sharing your screen.');return;}
+  if(screenStream){stopScreenShare();return;}
+  try{
+    const {createLocalScreenTracks}=await getLiveKitSDK();
+    const tracks=await createLocalScreenTracks({audio:false,video:{frameRate:15}});
+    livekitLocalScreenTrack=tracks[0];
+    await livekitRoom.localParticipant.publishTrack(livekitLocalScreenTrack);
+    screenStream=new MediaStream([livekitLocalScreenTrack.mediaStreamTrack]);
+    const preview=document.getElementById('screenSharePreview');preview.srcObject=screenStream;
+    document.getElementById('screenShareStage').classList.add('visible');
+    document.getElementById('shareBtn').classList.add('sharing');
+    document.getElementById('shareBtn').title='Stop screen sharing';
+    document.getElementById('voiceShareBtn').textContent='Stop sharing';
+    document.getElementById('voicePanelStatus').textContent='Screen is shared with voice participants';
+    try{await preview.play();}catch(playError){}
+    livekitLocalScreenTrack.mediaStreamTrack.addEventListener('ended',()=>stopScreenShare(true),{once:true});
+    toast('Screen sharing is live.');
+  }catch(err){toast('Screen sharing was cancelled or is not supported in this browser.');}
+}
+function stopScreenShare(showNotice=true){
+  const activeStream=screenStream;
+  screenStream=null;
+  if(activeStream)activeStream.getTracks().forEach(track=>{if(track.readyState!=='ended')track.stop();});
+  if(livekitLocalScreenTrack){try{if(livekitRoom)livekitRoom.localParticipant.unpublishTrack(livekitLocalScreenTrack);}catch(e){}try{livekitLocalScreenTrack.stop();}catch(e){}livekitLocalScreenTrack=null;}
+  const preview=document.getElementById('screenSharePreview');
+  if(preview)preview.srcObject=null;
+  const stage=document.getElementById('screenShareStage');
+  if(stage)stage.classList.remove('visible');
+  const btn=document.getElementById('shareBtn');
+  if(btn){btn.classList.remove('sharing');btn.title='Share screen (join voice first)';}
+  const panelButton=document.getElementById('voiceShareBtn');
+  if(panelButton)panelButton.textContent='Share screen';
+  if(voiceJoined){
+    const status=document.getElementById('voicePanelStatus');
+    if(status)status.textContent=voiceMuted?'Microphone muted':'Microphone is active';
+  }
+  if(showNotice)toast('Screen sharing stopped.');
+}
+document.getElementById('search').addEventListener('input',e=>{const term=e.target.value.toLowerCase();document.querySelectorAll('#chat .msg').forEach(m=>m.style.display=m.innerText.toLowerCase().includes(term)?'flex':'none')});
+
+// First-visit account screen: local-only demo account, password hash stored in this browser only.
+const AUTH_KEY='novachat_local_account_v1';let authMode='signup';
+function setAuthMode(mode){authMode=mode;document.getElementById('signupTab').classList.toggle('active',mode==='signup');document.getElementById('loginTab').classList.toggle('active',mode==='login');document.getElementById('authSubtitle').textContent=mode==='signup'?'Create your account to get started':'Welcome back';document.getElementById('authSubmit').textContent=mode==='signup'?'Create account':'Log in';document.getElementById('authPassword').autocomplete=mode==='signup'?'new-password':'current-password';document.getElementById('authError').textContent='';}
+document.getElementById('signupTab').addEventListener('click',()=>setAuthMode('signup'));
+document.getElementById('loginTab').addEventListener('click',()=>setAuthMode('login'));
+async function hashPassword(pw){const bytes=new TextEncoder().encode(pw);if(!window.crypto?.subtle)throw new Error('Secure password hashing is not available in this browser context. Open the file in a modern browser.');const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');}
+document.getElementById('authForm').addEventListener('submit',async e=>{e.preventDefault();const username=document.getElementById('authUsername').value.trim();const password=document.getElementById('authPassword').value;const error=document.getElementById('authError');error.textContent='';if(username.length<3){error.textContent='Username must be at least 3 characters.';return;}if(password.length<6){error.textContent='Password must be at least 6 characters.';return;}try{const existing=localStorage.getItem(AUTH_KEY);const stored=existing?JSON.parse(existing):null;const usernameKey=username.toLowerCase();const passHash=await hashPassword(password);if(authMode==='signup'){if(stored){error.textContent='An account already exists on this browser. Log in instead.';setAuthMode('login');return;}localStorage.setItem(AUTH_KEY,JSON.stringify({username,usernameKey,passHash}));localStorage.setItem('novachat_session_name',username);showServerSetup(username);}else{if(!stored){error.textContent='No account exists here yet. Create one first.';setAuthMode('signup');return;}if(stored.usernameKey!==usernameKey||stored.passHash!==passHash){error.textContent='Incorrect username or password.';return;}localStorage.setItem('novachat_session_name',stored.username);showServerSetup(stored.username);}}catch(err){error.textContent=err.message||'Could not save account in this browser.';}});
+function finishAuth(username){document.querySelector('.profile .user-name').textContent=username;document.querySelector('.profile .avatar').textContent=username.slice(0,1).toUpperCase();const savedServer=localStorage.getItem('novachat_local_server_v1');if(savedServer)document.querySelector('.server-head span:first-child').textContent=savedServer;document.getElementById('authOverlay').style.display='none';document.body.classList.remove('auth-locked');document.body.classList.remove('lobby-locked');document.getElementById('lobbyOverlay').style.display='none';}
+function showServerSetup(username){document.querySelector('.profile .user-name').textContent=username;document.querySelector('.profile .avatar').textContent=username.slice(0,1).toUpperCase();document.getElementById('authOverlay').style.display='none';document.body.classList.remove('auth-locked');document.body.classList.add('lobby-locked');document.getElementById('lobbyOverlay').style.display='flex';}
+function createLocalServer(){const serverName=prompt('What should your server be called?','My Server');if(!serverName||!serverName.trim())return;localStorage.setItem('novachat_local_server_v1',serverName.trim());document.querySelector('.server-head span:first-child').textContent=serverName.trim();document.getElementById('channelLabel').textContent='general';document.getElementById('message').placeholder='Message #general…';showEmptyChat('general');finishAuth(localStorage.getItem('novachat_session_name')||'User');toast('Your empty server is ready!');}
+function joinServerDemo(){const invite=prompt('Enter a server invite link or code:');if(!invite||!invite.trim())return;toast('Invite joining needs an online server backend; this demo is offline.');}
+(function initAuth(){const savedSession=localStorage.getItem('novachat_session_name');if(savedSession){if(localStorage.getItem('novachat_local_server_v1'))finishAuth(savedSession);else showServerSetup(savedSession);return;}if(localStorage.getItem(AUTH_KEY)){setAuthMode('login');document.getElementById('authSubtitle').textContent='Log in to continue';}})();
+</script></body></html>
